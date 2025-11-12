@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>my table</title>
+    <style>
+        body { 
+            <img src:"techzonelogo.jpng">;
+            background-color: rgb(3, 3, 74);
+            font-family: Arial;
+        }
+        
+        h1 {
+            text-align: center;
+            color: blue;
+        }
+        .logo {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 80px;
+            height: 80px;
+        }
+
+        
+        .day {
+            background-color: rgb(159, 211, 231);
+            padding: 10px;
+            margin: 5px;
+            width: 80px;
+            text-align: center;
+            border: 1px solid blue;
+            cursor: pointer;
+        }
+        
+        input {
+            width: 200px;
+            padding: 5px;
+            margin: 5px;
+        }
+        
+        button {
+            padding: 8px;
+            background-color: blue;
+            color: white;
+            border: none;
+            margin: 5px;
+        }
+        
+        .item {
+            background-color: white;
+            padding: 10px;
+            margin: 10px;
+            border: 1px solid blue;
+        }
+    </style>
+</head>
+<body>
+    <img src="techzonelogo.jpng.jpg" width="100">
+    <h1>school schedule</h1>
+    
+    <center>
+        <div class="day" onclick="pick('saturday')">saturday</div>
+        <div class="day" onclick="pick('Sunday')">Sunday</div>
+        <div class="day" onclick="pick('Monday')">Monday</div>
+        <div class="day" onclick="pick('Tuesday')">Tuesday</div>
+        <div class="day" onclick="pick('wednesday')">wednesday</div>
+        <div class="day" onclick="pick('thursday')">thursday</div>
+        <div class="day" onclick="pick('friday')">friday</div>
+        
+        <div id="form" style="display:none; margin-top:20px;">
+            <h3 id="day"></h3>
+            Time: <input type="time" id="t"><br>
+    subject: <input type="text" id="s"><br>
+            Sale: <input type="text" id="c"><br>
+            <button onclick="add()">add</button>
+        </div>
+        
+        <div id="list"></div>
+        
+        <button onclick="save()" style="margin-top:20px;">Save as PDF</button>
+    </center>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        var data = {};
+        var d = '';
+        
+        function pick(day) {
+            d = day;
+            document.getElementById('day').innerText = day;
+            document.getElementById('form').style.display = 'block';
+        }
+        
+        function add() {
+            var t = document.getElementById('t').value;
+            var s = document.getElementById('s').value;
+            var c = document.getElementById('c').value;
+            
+            if (!t || !s || !c) {
+                alert (' complete ');
+                return;
+            }
+            
+            if (!data[d]) data[d] = [];
+            data[d].push(t + ' - ' + s + ' - ' + c);
+            
+            document.getElementById('t').value = '';
+            document.getElementById('s').value = '';
+            document.getElementById('c').value = '';
+            
+            show();
+        }
+        
+        function show() {
+            var h = '';
+            for (var day in data) {
+                h += '<h3>' + day + '</h3>';
+                for (var i = 0; i < data[day].length; i++) {
+                    h += '<div class="item">' + data[day][i] + '</div>';
+                }
+            }
+            document.getElementById('list').innerHTML = h;
+        }
+        
+        function save() {
+            var l = document.getElementById('list');
+            if (!l.innerHTML) {
+                alert('nothing');
+                return;
+            }
+            html2canvas(l).then(function(canvas) {
+                var img = canvas.toDataURL('image/png');
+                var pdf = new window.jspdf.jsPDF();
+                var imgW = 190;
+                var imgH = (canvas.height * imgW) / canvas.width;
+                pdf.addImage(img, 'PNG', 10, 10, imgW, imgH);
+                pdf.save('table.pdf');
+            });
+        }
+    </script>
+</body>
+</html>
